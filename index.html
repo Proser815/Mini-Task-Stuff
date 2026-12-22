@@ -82,14 +82,18 @@
             content: '';
             position: absolute;
             left: 0;
-            top: 52%;
+            top: 50%;
             width: 100%;
             height: 1.5px;
             background: currentColor;
             opacity: 0.55;
-            transform: scaleX(0);
+            transform: translateY(-50%) scaleX(0);
             transform-origin: left center;
             transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .task-done .strikethrough-line::after {
+            transform: translateY(-50%) scaleX(1);
         }
 
         .task-done .strikethrough-line::after {
@@ -424,6 +428,50 @@
             margin-bottom: 0.22rem;
         }
 
+        /* 紧凑小尺寸（小布局）下缩小展开的备注、子任务与添加小任务按钮 */
+        #sections-container .note-collapse-inner > div:first-child {
+            padding-left: 1.05rem;
+            padding-top: 0.12rem;
+            padding-bottom: 0.08rem;
+            font-size: 0.56rem;
+            line-height: 1.25;
+        }
+
+        #sections-container .note-collapse-inner > div:last-child {
+            margin-top: 0.08rem;
+            margin-left: 0.85rem;
+            padding-left: 0.35rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.04rem;
+        }
+
+        #sections-container .note-collapse-inner > div:last-child > * + * {
+            margin-top: 0;
+        }
+
+        #sections-container .note-collapse-inner [class*="group/sub"] {
+            padding: 0.05rem 0.1rem;
+        }
+
+        #sections-container .note-collapse-inner [class*="group/sub"] svg.w-3\.5.h-3\.5 {
+            width: 0.64rem;
+            height: 0.64rem;
+        }
+
+        #sections-container .note-collapse-inner [class*="group/sub"] .strikethrough-line {
+            font-size: 0.585rem;
+            line-height: 1.22;
+        }
+
+        #sections-container .note-collapse-inner button:not([class*="group/sub"] button) {
+            margin-top: 0;
+            font-size: 0.54rem;
+            line-height: 1.15;
+            padding: 0.05rem 0.1rem;
+            border-radius: 0.28rem;
+        }
+
         .ios-dropdown {
             width: 13.5rem;
             border-radius: 0.85rem;
@@ -561,6 +609,50 @@
             margin-bottom: 0.5rem;
         }
 
+        /* 大布局（关闭紧凑小尺寸）下放大展开的备注、子任务与添加小任务按钮 */
+        body:not(.compact-ui) #sections-container .note-collapse-inner > div:first-child {
+            padding-left: 2rem;
+            padding-top: 0.375rem;
+            padding-bottom: 0.125rem;
+            font-size: 0.8125rem;
+            line-height: 1.4;
+        }
+
+        body:not(.compact-ui) #sections-container .note-collapse-inner > div:last-child {
+            margin-top: 0.16rem;
+            margin-left: 1.5rem;
+            padding-left: 0.625rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+
+        body:not(.compact-ui) #sections-container .note-collapse-inner > div:last-child > * + * {
+            margin-top: 0;
+        }
+
+        body:not(.compact-ui) #sections-container .note-collapse-inner [class*="group/sub"] {
+            padding: 0.14rem 0.22rem;
+        }
+
+        body:not(.compact-ui) #sections-container .note-collapse-inner [class*="group/sub"] svg.w-3\.5.h-3\.5 {
+            width: 0.92rem;
+            height: 0.92rem;
+        }
+
+        body:not(.compact-ui) #sections-container .note-collapse-inner [class*="group/sub"] .strikethrough-line {
+            font-size: 0.82rem;
+            line-height: 1.35;
+        }
+
+        body:not(.compact-ui) #sections-container .note-collapse-inner button:not([class*="group/sub"] button) {
+            margin-top: 0;
+            font-size: 0.76rem;
+            line-height: 1.25;
+            padding: 0.14rem 0.22rem;
+            border-radius: 0.4rem;
+        }
+
         body:not(.compact-ui) .ios-dropdown {
             width: 15.5rem;
             border-radius: 1rem;
@@ -684,7 +776,6 @@
         <div class="no-print relative flex items-center justify-between gap-1.5 mb-5 pb-3 border-b border-zinc-500/15">
             <div class="flex items-center gap-1.5 min-w-0">
                 <span id="app-title-span" class="text-sm font-semibold tracking-tight truncate cursor-text" title="双击修改标题">Minimal Tasks</span>
-                <span id="timer-badge" class="text-[11px] px-2 py-0.5 rounded-full theme-elevated border opacity-80 truncate max-w-[110px]"></span>
             </div>
 
             <div class="flex items-center gap-1 shrink-0">
@@ -1165,6 +1256,32 @@
         </div>
     </div>
 
+    <!-- 弹窗 11：添加小任务（Sub-task） -->
+    <div id="subtask-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="modal-card w-full max-w-sm theme-card border rounded-2xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-semibold" data-i18n="addSubtask">添加小任务</h3>
+                <button type="button" onclick="closeModal('subtask-modal')" class="opacity-60 hover:opacity-100 p-1">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="subtask-form" class="space-y-3.5">
+                <input type="hidden" id="subtask-section-id">
+                <input type="hidden" id="subtask-task-id">
+                <p id="subtask-parent-title" class="text-xs opacity-60 truncate"></p>
+                <div>
+                    <label class="block text-xs opacity-70 mb-1.5" data-i18n="addSubtask">添加小任务</label>
+                    <input type="text" id="subtask-modal-input" required data-i18n-placeholder="subtaskPlaceholder"
+                        class="w-full theme-elevated border rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-zinc-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('subtask-modal')" class="px-4 py-2 text-xs font-medium theme-elevated border rounded-xl" data-i18n="cancel">取消</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-medium text-black theme-accent-bg rounded-xl" data-i18n="confirmAdd">确认添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- 轻提示 Toast -->
     <div id="toast" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-[60] px-4 py-2 rounded-full text-xs font-medium theme-elevated border shadow-lg transition-all duration-200"></div>
 
@@ -1490,6 +1607,13 @@
                 toastAddedPlace: '已添加地点',
                 toastDeletedPlace: '已删除地点',
                 toastSyncedTab: '已同步其他标签页的更改',
+                toastNothingToUndo: '没有可撤销的操作',
+                toastUndone: '已撤销',
+                toastNothingToRedo: '没有可重做的操作',
+                toastRedone: '已重做',
+                addSubtask: '添加小任务',
+                subtaskPlaceholder: '例如：打开电脑、开始电影...',
+                deleteSubtask: '删除小任务',
                 topIconsLimitHint: (maxCount) => `最多可选 ${maxCount} 个快捷图标（建议 4 个）`,
                 topIconsMaxReached: (maxCount) => `最多只能选 ${maxCount} 个快捷图标`
             },
@@ -1575,10 +1699,40 @@
                 toastAddedPlace: 'Place added',
                 toastDeletedPlace: 'Place removed',
                 toastSyncedTab: 'Synced changes from another tab',
+                toastNothingToUndo: 'Nothing to undo',
+                toastUndone: 'Undone',
+                toastNothingToRedo: 'Nothing to redo',
+                toastRedone: 'Redone',
+                addSubtask: 'Add sub-task',
+                subtaskPlaceholder: 'e.g. Turn on laptop, Start movie...',
+                deleteSubtask: 'Delete sub-task',
                 topIconsLimitHint: (maxCount) => `Up to ${maxCount} quick icons allowed (4 recommended)`,
                 topIconsMaxReached: (maxCount) => `Up to ${maxCount} quick icons allowed`
             }
         };
+
+        function normalizeSubtasks(rawSubtasks, taskId = '') {
+            if (!Array.isArray(rawSubtasks)) return [];
+            const seen = new Set();
+            const result = [];
+            rawSubtasks.forEach((st, idx) => {
+                if (!st || typeof st !== 'object') return;
+                const textVal = typeof st.text === 'string' ? st.text.trim() : '';
+                if (!textVal) return;
+                let subId = sanitizeTaskId(st.id, idx);
+                if (taskId) subId = `${taskId}-sub-${subId}`;
+                while (seen.has(subId)) {
+                    subId = `${subId}-${idx}`;
+                }
+                seen.add(subId);
+                result.push({
+                    id: subId,
+                    text: textVal,
+                    done: Boolean(st.done)
+                });
+            });
+            return result;
+        }
 
         const DEFAULT_STATE = {
             settings: {
@@ -1596,28 +1750,7 @@
                 cardMinHeight: null,
                 pinnedTopActions: []
             },
-            sections: [
-                {
-                    id: 'sec-friend-home',
-                    title: '在朋友家',
-                    tasks: [
-                        { id: 't-1', text: '看完电影', icon: 'film', done: true, note: '' },
-                        { id: 't-2', text: '准备好小说', icon: 'book', done: false, note: '' },
-                        { id: 't-3', text: '发布一些', icon: 'send', done: false, note: '' },
-                        { id: 't-4', text: '开始修改大纲', icon: 'edit', done: false, note: '' }
-                    ]
-                },
-                {
-                    id: 'sec-back-home',
-                    title: '回到家',
-                    tasks: [
-                        { id: 't-5', text: '做些编程', icon: 'code', done: false, note: '' },
-                        { id: 't-6', text: '玩玩电脑', icon: 'game', done: false, note: '' },
-                        { id: 't-7', text: '最后整理些东西', icon: 'box', done: false, note: '' },
-                        { id: 't-8', text: '好好放松', icon: 'sun', done: false, note: '' }
-                    ]
-                }
-            ],
+            sections: [],
             history: []
         };
 
@@ -1999,7 +2132,8 @@
                         icon: iconKey,
                         iconLocked: Boolean(tk.iconLocked),
                         done: Boolean(tk.done),
-                        note: typeof tk.note === 'string' ? tk.note : ''
+                        note: typeof tk.note === 'string' ? tk.note : '',
+                        subtasks: normalizeSubtasks(tk.subtasks, taskId)
                     });
                 });
 
@@ -2016,429 +2150,374 @@
         }
 
         function normalizeSettings(rawSettings) {
-            const s = rawSettings && typeof rawSettings === 'object' ? rawSettings : {};
-            const mode = ['dark', 'light', 'auto'].includes(s.mode) ? s.mode : DEFAULT_STATE.settings.mode;
-            const theme = typeof s.theme === 'string' && THEMES[s.theme] ? s.theme : DEFAULT_STATE.settings.theme;
-            const lang = typeof s.lang === 'string' && I18N[s.lang] ? s.lang : DEFAULT_STATE.settings.lang;
-            const autoSaveFormat = ['md', 'doc', 'pdf', 'json'].includes(s.autoSaveFormat)
-                ? s.autoSaveFormat
-                : DEFAULT_STATE.settings.autoSaveFormat;
-
-            let autoSaveTime = DEFAULT_STATE.settings.autoSaveTime;
-            if (typeof s.autoSaveTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.autoSaveTime)) {
-                autoSaveTime = s.autoSaveTime;
-            }
+            const base = { ...DEFAULT_STATE.settings };
+            if (!rawSettings || typeof rawSettings !== 'object') return base;
+            const mode = ['auto', 'dark', 'light'].includes(rawSettings.mode) ? rawSettings.mode : base.mode;
+            const theme = THEMES[rawSettings.theme] ? rawSettings.theme : base.theme;
+            const lang = ['zh', 'en'].includes(rawSettings.lang) ? rawSettings.lang : base.lang;
+            const compactUi = typeof rawSettings.compactUi === 'boolean' ? rawSettings.compactUi : base.compactUi;
+            const autoSaveEnabled = Boolean(rawSettings.autoSaveEnabled);
+            const autoSaveTime = typeof rawSettings.autoSaveTime === 'string' && /^\d{2}:\d{2}$/.test(rawSettings.autoSaveTime)
+                ? rawSettings.autoSaveTime
+                : base.autoSaveTime;
+            const autoSaveFormat = ['md', 'doc', 'pdf', 'json'].includes(rawSettings.autoSaveFormat)
+                ? rawSettings.autoSaveFormat
+                : base.autoSaveFormat;
+            const lastSavedAt = typeof rawSettings.lastSavedAt === 'string' ? rawSettings.lastSavedAt : null;
+            const lastAutoArchiveDate = typeof rawSettings.lastAutoArchiveDate === 'string' ? rawSettings.lastAutoArchiveDate : null;
+            const lastActiveDate = typeof rawSettings.lastActiveDate === 'string' ? rawSettings.lastActiveDate : null;
+            const cardWidth = typeof rawSettings.cardWidth === 'number' && Number.isFinite(rawSettings.cardWidth)
+                ? rawSettings.cardWidth
+                : null;
+            const cardMinHeight = typeof rawSettings.cardMinHeight === 'number' && Number.isFinite(rawSettings.cardMinHeight)
+                ? rawSettings.cardMinHeight
+                : null;
+            const pinnedTopActions = Array.isArray(rawSettings.pinnedTopActions)
+                ? rawSettings.pinnedTopActions.map(String)
+                : [];
+            const customTitle = typeof rawSettings.customTitle === 'string' ? rawSettings.customTitle : '';
 
             return {
-                ...DEFAULT_STATE.settings,
+                ...base,
                 mode,
                 theme,
                 lang,
-                autoSaveEnabled: Boolean(s.autoSaveEnabled),
+                compactUi,
+                autoSaveEnabled,
                 autoSaveTime,
                 autoSaveFormat,
-                lastSavedAt: typeof s.lastSavedAt === 'string' ? s.lastSavedAt : null,
-                lastAutoArchiveDate: typeof s.lastAutoArchiveDate === 'string' ? s.lastAutoArchiveDate : null,
-                lastActiveDate: typeof s.lastActiveDate === 'string' ? s.lastActiveDate : null,
-                cardWidth: Number.isFinite(Number(s.cardWidth)) && Number(s.cardWidth) >= 150 ? Math.round(Number(s.cardWidth)) : null,
-                cardMinHeight: Number.isFinite(Number(s.cardMinHeight)) && Number(s.cardMinHeight) >= 130 ? Math.round(Number(s.cardMinHeight)) : null,
-                customTitle: typeof s.customTitle === 'string' ? s.customTitle.slice(0, 60) : '',
-                compactUi: s.compactUi === undefined ? true : Boolean(s.compactUi),
-                pinnedTopActions: Array.isArray(s.pinnedTopActions)
-                    ? s.pinnedTopActions.filter(id => typeof id === 'string')
-                    : []
+                lastSavedAt,
+                lastAutoArchiveDate,
+                lastActiveDate,
+                cardWidth,
+                cardMinHeight,
+                pinnedTopActions,
+                customTitle
             };
         }
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return structuredClone(DEFAULT_STATE);
+                if (!raw) {
+                    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                }
                 const parsed = JSON.parse(raw);
-                if (!parsed || typeof parsed !== 'object') return structuredClone(DEFAULT_STATE);
-
-                const validSections = normalizeSections(parsed.sections);
-                return {
-                    settings: normalizeSettings(parsed.settings),
-                    sections: validSections !== null ? validSections : structuredClone(DEFAULT_STATE.sections),
-                    history: Array.isArray(parsed.history) ? parsed.history.slice(0, 60) : []
-                };
+                if (!parsed || typeof parsed !== 'object') {
+                    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                }
+                const sections = normalizeSections(parsed.sections) || JSON.parse(JSON.stringify(DEFAULT_STATE.sections));
+                const settings = normalizeSettings(parsed.settings);
+                const history = Array.isArray(parsed.history) ? parsed.history.slice(0, 60) : [];
+                return { settings, sections, history };
             } catch (e) {
-                return structuredClone(DEFAULT_STATE);
+                return JSON.parse(JSON.stringify(DEFAULT_STATE));
             }
         }
 
-        function saveState(updateLastSaved = false) {
-            if (updateLastSaved) {
-                state.settings.lastSavedAt = new Date().toLocaleString();
-            }
+        function saveState(markSavedTime = false) {
             try {
+                if (markSavedTime) {
+                    const now = new Date();
+                    state.settings.lastSavedAt = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                }
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                // 忽略存储配额异常
-            }
-        }
-
-        function autoMatchIcon(text) {
-            if (!text || typeof text !== 'string') return 'default';
-            const raw = text.trim();
-            if (!raw) return 'default';
-
-            const lower = raw.toLowerCase();
-            // 归一化常见缩写/符号/拼写变体，提升边缘输入命中率
-            const normalized = lower
-                .replace(/\b(w\/|with)\b/g, ' with ')
-                .replace(/\b(msg|dm|ping|txt|call me)\b/g, ' message ')
-                .replace(/\b(bday|b-day|anniv)\b/g, ' birthday ')
-                .replace(/\b(appt|mtg|1on1|1v1)\b/g, ' meeting ')
-                .replace(/\b(todo|tbd|wip|asap)\b/g, ' task ')
-                .replace(/\b(gym|workout|hiit|lift|cardio)\b/g, ' workout ')
-                .replace(/\b(meds|rx|vit|b12|omega)\b/g, ' pill ')
-                .replace(/\b(yr|yrs|mo|mos|wk|wks|hr|hrs|min|mins)\b/g, ' time ');
-
-            // 拆分为英文词元与中文连续片段，方便做词边界与短语级匹配
-            const enTokens = normalized.match(/[a-z0-9]+/g) || [];
-            const zhChunks = raw.match(/[\u4e00-\u9fa5]+/g) || [];
-
-            let bestKey = 'default';
-            let bestScore = 0;
-
-            for (const [key, data] of Object.entries(ICONS)) {
-                if (key === 'default') continue;
-                let iconScore = 0;
-
-                for (const kw of data.keywords) {
-                    const kwLower = kw.toLowerCase();
-                    if (!kwLower) continue;
-
-                    const isAsciiKw = /^[a-z0-9\s_-]+$/.test(kwLower);
-                    if (isAsciiKw) {
-                        if (enTokens.includes(kwLower)) {
-                            // 完整英文词匹配权重最高
-                            iconScore = Math.max(iconScore, 10 + kwLower.length);
-                        } else if (new RegExp(`\\b${escapeRegExp(kwLower)}`, 'i').test(normalized)) {
-                            // 词首前缀匹配（如 run -> running）
-                            iconScore = Math.max(iconScore, 7 + kwLower.length * 0.5);
-                        } else if (normalized.includes(kwLower)) {
-                            iconScore = Math.max(iconScore, 4 + kwLower.length * 0.3);
-                        }
-                    } else {
-                        if (raw === kwLower || zhChunks.includes(kwLower)) {
-                            // 完整中文词/短语匹配
-                            iconScore = Math.max(iconScore, 10 + kwLower.length * 1.5);
-                        } else if (raw.includes(kwLower)) {
-                            // 中文子串匹配，长词优先于单字（避免“吃”抢占“吃药”）
-                            iconScore = Math.max(iconScore, 5 + kwLower.length * 2.2);
-                        }
-                    }
-                }
-
-                // 针对特定图标的细分词组加分（处理多义或边缘组合）
-                if (key === 'pill' && /(吃药|服药|维生素|钙片|鱼油|褪黑素|滴眼液|take pill|take med|vitamin)/.test(normalized)) {
-                    iconScore += 8;
-                }
-                if (key === 'coffee' && /(冰美式|拿铁|抹茶|气泡水|白开水|喝杯|下午茶|iced latte|matcha|espresso|tea time)/.test(normalized)) {
-                    iconScore += 7;
-                }
-                if (key === 'code' && /(修bug|改bug|写接口|提pr|合并分支|跑测试|部署|重构|unit test|pull request|api|sql|css|html|js|ts)/.test(normalized)) {
-                    iconScore += 8;
-                }
-                if (key === 'wrench' && /(换灯泡|拧螺丝|修水管|装软件|重装系统|配环境|fix leak|replace bulb|install)/.test(normalized)) {
-                    iconScore += 7;
-                }
-                if (key === 'alert' && /(报错|崩溃|超时|失败|拒收|欠费|逾期|冲突|crash|timeout|failed|error|404|500)/.test(normalized)) {
-                    iconScore += 8;
-                }
-                if (key === 'shieldOff' && /(免打扰|断网|飞行模式|关通知|屏蔽|拉黑|do not disturb|dnd|airplane mode|mute)/.test(normalized)) {
-                    iconScore += 7;
-                }
-                if (key === 'batteryLow' && /(插电|充电宝|低电量|剩\d+%|掉电|charge phone|power bank|low battery)/.test(normalized)) {
-                    iconScore += 7;
-                }
-                if (key === 'key' && /(忘带钥匙|改密码|验证码|2fa|双因素|门禁卡|锁屏|reset password|2fa|passkey)/.test(normalized)) {
-                    iconScore += 7;
-                }
-                if (key === 'moon' && /(早点睡|别熬夜|睡前|午睡|小憩|补觉|nap|sleep early|goodnight)/.test(normalized)) {
-                    iconScore += 7;
-                }
-                if (key === 'hourglass' && /(番茄钟|专注\d+|倒计时|等快递|等回信|限时|pomodoro|timer|countdown|waiting for)/.test(normalized)) {
-                    iconScore += 7;
-                }
-
-                if (iconScore > bestScore) {
-                    bestScore = iconScore;
-                    bestKey = key;
-                }
-            }
-
-            if (bestScore > 0) return bestKey;
-
-            // 兜底语义规则：未命中词库时按常见动作/时间/状态/边缘表达推断
-            if (/(家|家里|卧室|客厅|厨房|书房|公寓|宿舍|home|house|room|apartment|dorm)/.test(normalized)) return 'home';
-            if (/(开心|高兴|快乐|好心情|耶|棒|撒花|表扬|夸夸|happy|yay|great|awesome|nice)/.test(normalized)) return 'smile';
-            if (/(难过|压力|累|焦虑|烦|委屈|emo|崩溃边缘|sad|tired|stress|overwhelmed|burnout)/.test(normalized)) return 'frown';
-            if (/(庆祝|团建|生日|周年|开香槟|放烟花|嗨皮|celebrate|party|birthday|cheers|yay)/.test(normalized)) return 'laugh';
-            if (/(随缘|无所谓|摆烂|躺平|摸鱼|划水|一般般|meh|whatever|chill out|slacking)/.test(normalized)) return 'meh';
-            if (/(启动|上线|开始做|冲|发布版本|开干|launch|go live|kickoff|ship it)/.test(normalized)) return 'rocket';
-            if (/(点子|想法|创意|灵感|脑暴|突发奇想|方案|brainstorm|idea|spark)/.test(normalized)) return 'lightbulb';
-            if (/(目标|完成率|达成|指标|冲刺目标|kpi|okr|goal|target|milestone)/.test(normalized)) return 'target';
-            if (/(猫|狗|宠物|喂食|铲屎|猫粮|狗粮|驱虫|cat|dog|pet|vet|litter)/.test(normalized)) return 'cat';
-            if (/(花|草|浇水|绿植|多肉|修剪|园艺|plant|flower|water plants|garden)/.test(normalized)) return 'leaf';
-            if (/(墨镜|度假|海边|沙滩|放假|浪|酷|vacation|beach|holiday|sunglasses|cool)/.test(normalized)) return 'glasses';
-            if (/(今晚|明晚|睡前|深夜|熬夜|夜里|凌晨|night|tonight|midnight|late night)/.test(normalized)) return 'moon';
-            if (/(明天|后天|下周|周[一二三四五六日天]|月\d+日|\d+号|预约|开会|准时|日程|tomorrow|next week|meeting|schedule)/.test(normalized)) return 'calendar';
-            if (/(紧急|抓紧|快点|赶紧|别忘了|一定|必须|重要|核心|urgent|asap|important|must|priority)/.test(normalized)) return 'star';
-            if (/(等|几分钟|半小时|一小时|计时|倒计时|排队|wait|waiting|timer|countdown|queue)/.test(normalized)) return 'hourglass';
-            if (/(查|找|看一看|了解一下|搜|逛|探路|路线|search|look up|explore|find|route)/.test(normalized)) return 'compass';
-            if (/(随笔|诗|小记|感悟|摘抄|句子|poem|quote|reflection|thought)/.test(normalized)) return 'feather';
-            if (/(实验|试一试|对比|A\/B|测试版|配方|调教|experiment|ab test|try out|beta|sample)/.test(normalized)) return 'flask';
-
-            return 'default';
-        }
-
-        function escapeRegExp(str) {
-            return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        }
-
-        function playTickSound(isDone) {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                const now = ctx.currentTime;
-                osc.frequency.setValueAtTime(isDone ? 660 : 480, now);
-                osc.frequency.exponentialRampToValueAtTime(isDone ? 920 : 340, now + 0.055);
-                gain.gain.setValueAtTime(0.06, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.065);
-                setTimeout(() => ctx.close(), 120);
             } catch (e) {}
-            if (navigator.vibrate) {
-                try { navigator.vibrate(10); } catch (e) {}
-            }
         }
 
         function applyAppearance() {
-            const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const mode = state.settings.mode || 'dark';
-            const isLight = mode === 'auto' ? !systemPrefersDark : mode === 'light';
-            const isCompact = Boolean(state.settings.compactUi);
+            const mode = state.settings.mode || 'auto';
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isLight = mode === 'light' || (mode === 'auto' && !prefersDark);
             document.body.classList.toggle('light-mode', isLight);
-            document.body.classList.toggle('compact-ui', isCompact);
-            document.getElementById('mode-icon-sun').classList.toggle('hidden', !isLight);
-            document.getElementById('mode-icon-moon').classList.toggle('hidden', isLight);
+            document.body.classList.toggle('compact-ui', Boolean(state.settings.compactUi));
 
-            const themeObj = THEMES[state.settings.theme] || THEMES.gold;
-            document.documentElement.style.setProperty('--accent-color', themeObj.accent);
-            document.documentElement.style.setProperty('--check-color', themeObj.check);
+            const th = THEMES[state.settings.theme] || THEMES.gold;
+            document.documentElement.style.setProperty('--accent-color', th.accent);
+            document.documentElement.style.setProperty('--check-color', th.check);
 
             const metaTheme = document.getElementById('meta-theme-color');
             if (metaTheme) {
                 metaTheme.setAttribute('content', isLight ? '#FFFFFF' : '#09090B');
             }
 
-            const appCard = document.getElementById('app-card');
-            if (appCard) {
-                if (state.settings.cardWidth) {
-                    appCard.style.maxWidth = 'none';
-                    appCard.style.width = `${state.settings.cardWidth}px`;
-                }
-                if (state.settings.cardMinHeight) {
-                    appCard.style.minHeight = `${state.settings.cardMinHeight}px`;
-                }
+            const sunIcon = document.getElementById('mode-icon-sun');
+            const moonIcon = document.getElementById('mode-icon-moon');
+            if (sunIcon && moonIcon) {
+                sunIcon.classList.toggle('hidden', !isLight);
+                moonIcon.classList.toggle('hidden', isLight);
             }
 
-            const activeLang = I18N[state.settings.lang] ? state.settings.lang : 'zh';
-            state.settings.lang = activeLang;
+            const card = document.getElementById('app-card');
+            if (card) {
+                if (typeof state.settings.cardWidth === 'number' && state.settings.cardWidth > 120) {
+                    card.style.maxWidth = 'none';
+                    card.style.width = `${state.settings.cardWidth}px`;
+                } else {
+                    card.style.maxWidth = '';
+                    card.style.width = '';
+                }
+                if (typeof state.settings.cardMinHeight === 'number' && state.settings.cardMinHeight > 100) {
+                    card.style.minHeight = `${state.settings.cardMinHeight}px`;
+                } else {
+                    card.style.minHeight = '';
+                }
+            }
+        }
+
+        function applyI18n() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (key) el.textContent = t(key);
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (key) el.setAttribute('placeholder', t(key));
+            });
 
             const titleSpan = document.getElementById('app-title-span');
-            if (titleSpan) {
+            if (titleSpan && !titleSpan.parentNode?.querySelector('input')) {
                 titleSpan.textContent = state.settings.customTitle || t('appTitle');
             }
 
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const k = el.getAttribute('data-i18n');
-                if (k && I18N[activeLang][k] !== undefined) {
-                    const val = t(k);
-                    if (typeof val === 'string') el.textContent = val;
-                }
-            });
-
-            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-                const k = el.getAttribute('data-i18n-placeholder');
-                if (k && I18N[activeLang][k] !== undefined) {
-                    const val = t(k);
-                    if (typeof val === 'string') el.setAttribute('placeholder', val);
-                }
-            });
-
-            const timerBadgeEl = document.getElementById('timer-badge');
-            const menuTimerEl = document.getElementById('menu-timer-status');
-            if (state.settings.autoSaveEnabled) {
-                const activeTimerText = `${t('timerPrefix')} ${state.settings.autoSaveTime}`;
-                timerBadgeEl.textContent = activeTimerText;
-                timerBadgeEl.classList.remove('hidden');
-                menuTimerEl.textContent = state.settings.autoSaveTime;
-                menuTimerEl.classList.remove('hidden');
-            } else {
-                timerBadgeEl.textContent = '';
-                timerBadgeEl.classList.add('hidden');
-                menuTimerEl.textContent = '';
-                menuTimerEl.classList.add('hidden');
+            const th = THEMES[state.settings.theme] || THEMES.gold;
+            const themeNameEl = document.getElementById('menu-theme-name');
+            if (themeNameEl) {
+                themeNameEl.textContent = state.settings.lang === 'en' ? th.enName : th.name;
             }
 
-            document.getElementById('menu-theme-name').textContent = activeLang === 'en' ? themeObj.enName : themeObj.name;
-            document.getElementById('menu-mode-label').textContent = mode === 'auto' ? t('modeAuto') : (isLight ? t('modeLight') : t('modeDark'));
-            document.getElementById('menu-lang-label').textContent = activeLang === 'en' ? 'EN' : '中文';
+            const modeMap = {
+                auto: t('modeAuto'),
+                dark: t('modeDark'),
+                light: t('modeLight')
+            };
+            const modeLabelEl = document.getElementById('menu-mode-label');
+            if (modeLabelEl) {
+                modeLabelEl.textContent = modeMap[state.settings.mode] || t('modeAuto');
+            }
+
+            const langLabelEl = document.getElementById('menu-lang-label');
+            if (langLabelEl) {
+                langLabelEl.textContent = state.settings.lang === 'en' ? 'EN' : '中文';
+            }
+
             const compactLabelEl = document.getElementById('menu-compact-label');
             if (compactLabelEl) {
-                compactLabelEl.textContent = isCompact ? t('compactOn') : t('compactOff');
+                compactLabelEl.textContent = state.settings.compactUi ? t('compactOn') : t('compactOff');
             }
-            renderPinnedTopIcons();
+
+            const menuTimerStatus = document.getElementById('menu-timer-status');
+            if (menuTimerStatus) {
+                menuTimerStatus.textContent = state.settings.autoSaveEnabled ? state.settings.autoSaveTime : '';
+            }
+        }
+
+        function autoMatchIcon(text) {
+            const raw = String(text || '').trim().toLowerCase();
+            if (!raw) return 'default';
+
+            let bestKey = 'default';
+            let bestScore = 0;
+
+            Object.entries(ICONS).forEach(([key, item]) => {
+                if (key === 'default') return;
+                (item.keywords || []).forEach(kw => {
+                    const kwLower = String(kw || '').toLowerCase();
+                    if (!kwLower) return;
+                    if (raw.includes(kwLower)) {
+                        const score = kwLower.length * 10 + (/[\u4e00-\u9fa5]/.test(kwLower) ? 5 : 2);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestKey = key;
+                        }
+                    }
+                });
+            });
+
+            return bestKey;
+        }
+
+        let audioCtxInstance = null;
+        function playTickSound(isDone) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!audioCtxInstance) {
+                    audioCtxInstance = new AudioCtx();
+                }
+                if (audioCtxInstance.state === 'suspended') {
+                    audioCtxInstance.resume();
+                }
+                const now = audioCtxInstance.currentTime;
+                const osc = audioCtxInstance.createOscillator();
+                const gain = audioCtxInstance.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(isDone ? 660 : 440, now);
+                if (isDone) {
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+                }
+                gain.gain.setValueAtTime(0.04, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+                osc.connect(gain);
+                gain.connect(audioCtxInstance.destination);
+                osc.start(now);
+                osc.stop(now + 0.095);
+            } catch (e) {}
         }
 
         function render() {
             applyAppearance();
+            applyI18n();
+            renderPinnedTopIcons();
+
             const container = document.getElementById('sections-container');
+            if (!container) return;
             container.innerHTML = '';
+
+            if (!Array.isArray(state.sections) || state.sections.length === 0) {
+                const emptyEl = document.createElement('div');
+                emptyEl.className = 'text-center py-6 text-xs opacity-50';
+                emptyEl.textContent = t('emptySections');
+                container.appendChild(emptyEl);
+                document.getElementById('progress-text').textContent = '0/0 (0%)';
+                document.getElementById('progress-bar').style.width = '0%';
+                document.title = state.settings.customTitle || t('appTitle');
+                return;
+            }
 
             let totalTasks = 0;
             let doneTasks = 0;
 
-            if (!state.sections.length) {
-                container.innerHTML = `<div class="text-center py-10 text-xs opacity-50">${t('emptySections')}</div>`;
-            }
-
             state.sections.forEach(section => {
                 const secEl = document.createElement('section');
-                secEl.className = 'flex flex-col gap-2';
+                secEl.className = 'flex flex-col gap-1.5';
                 secEl.dataset.sectionId = section.id;
-                secEl.draggable = true;
 
-                secEl.addEventListener('dragstart', (e) => {
-                    if (draggedTask) return;
-                    if (e.target.closest('[data-task-id]') || e.target.closest('button')) {
-                        e.preventDefault();
-                        return;
+                secEl.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (draggedSectionId && draggedSectionId !== section.id) {
+                        secEl.classList.add('drag-over-section');
+                    } else if (draggedTask) {
+                        secEl.classList.add('drag-over-section');
                     }
+                });
+
+                secEl.addEventListener('dragleave', (e) => {
+                    if (!secEl.contains(e.relatedTarget)) {
+                        secEl.classList.remove('drag-over-section');
+                    }
+                });
+
+                secEl.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    secEl.classList.remove('drag-over-section');
+                    if (draggedSectionId && draggedSectionId !== section.id) {
+                        handleDropOnSectionOrder(section.id);
+                    } else if (draggedTask) {
+                        handleDropOnSection(section.id);
+                    }
+                });
+
+                const headerRow = document.createElement('div');
+                headerRow.className = 'group flex items-center justify-between gap-2';
+
+                const titleGroup = document.createElement('div');
+                titleGroup.className = 'flex items-center gap-2 min-w-0 flex-1';
+
+                const secIconBtn = document.createElement('button');
+                secIconBtn.type = 'button';
+                secIconBtn.title = t('editPlaceIconTitle');
+                secIconBtn.dataset.action = 'edit-section-icon';
+                secIconBtn.className = 'shrink-0 p-0.5 rounded-md hover:bg-zinc-500/15 transition-colors';
+                secIconBtn.style.color = section.icon && section.icon !== 'home' ? 'var(--accent-color)' : 'currentColor';
+                secIconBtn.innerHTML = section.icon && ICONS[section.icon] ? ICONS[section.icon].svg : HOME_ICON_SVG;
+                secIconBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    openEditSectionIconModal(section.id);
+                };
+
+                const h2 = document.createElement('h2');
+                h2.className = 'text-[15px] font-bold tracking-tight truncate cursor-text drag-handle';
+                h2.textContent = section.title;
+                h2.draggable = true;
+                h2.addEventListener('dragstart', (e) => {
+                    e.stopPropagation();
                     draggedSectionId = section.id;
+                    draggedTask = null;
                     secEl.classList.add('opacity-60');
                     try {
                         e.dataTransfer.effectAllowed = 'move';
                         e.dataTransfer.setData('text/plain', `section:${section.id}`);
                     } catch (err) {}
                 });
-
-                secEl.addEventListener('dragend', () => {
-                    secEl.classList.remove('opacity-60', 'drag-over-section');
+                h2.addEventListener('dragend', () => {
+                    secEl.classList.remove('opacity-60');
+                    document.querySelectorAll('.drag-over-section').forEach(el => el.classList.remove('drag-over-section'));
                     draggedSectionId = null;
                 });
-
-                secEl.addEventListener('dragover', (e) => {
-                    e.preventDefault();
-                    if (draggedTask || (draggedSectionId && draggedSectionId !== section.id)) {
-                        secEl.classList.add('drag-over-section');
-                    }
-                });
-                secEl.addEventListener('dragleave', (e) => {
-                    if (!secEl.contains(e.relatedTarget)) {
-                        secEl.classList.remove('drag-over-section');
-                    }
-                });
-                secEl.addEventListener('drop', (e) => {
-                    e.preventDefault();
+                h2.onclick = (e) => {
                     e.stopPropagation();
-                    secEl.classList.remove('drag-over-section');
-                    if (draggedTask) {
-                        handleDropOnSection(section.id);
-                    } else if (draggedSectionId && draggedSectionId !== section.id) {
-                        handleDropOnSectionOrder(section.id);
-                    }
-                });
-
-                const headerEl = document.createElement('div');
-                headerEl.className = 'flex items-center justify-between group';
-                const activeSecIconKey = section.icon && (section.icon === 'home' || ICONS[section.icon]) ? section.icon : 'home';
-                const secIconSvg = activeSecIconKey === 'home' ? HOME_ICON_SVG : ICONS[activeSecIconKey].svg;
-                headerEl.innerHTML = `
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <button type="button" data-action="edit-section-icon"
-                            class="drag-handle shrink-0 p-1 -ml-1 rounded-lg hover:bg-zinc-500/15 transition-colors"
-                            style="${activeSecIconKey === 'home' ? '' : 'color: var(--accent-color)'}"
-                            title="${escapeHtml(t('editPlaceIconTitle'))}">${secIconSvg}</button>
-                        <h2 class="text-[15px] font-bold tracking-tight truncate cursor-text" title="双击修改地点名称">${escapeHtml(section.title)}</h2>
-                    </div>
-                    <div class="no-print flex items-center gap-1 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
-                        <button type="button" data-action="add-task" title="${escapeHtml(t('addTask'))}"
-                            class="p-1.5 rounded-lg hover:bg-zinc-500/15 transition-colors">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                        </button>
-                        <button type="button" data-action="delete-section" title="${escapeHtml(t('deletePlace'))}"
-                            class="p-1.5 rounded-lg hover:text-red-400 hover:bg-zinc-500/15 transition-colors">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                        </button>
-                    </div>
-                `;
-                const secIconBtn = headerEl.querySelector('[data-action="edit-section-icon"]');
-                if (secIconBtn) {
-                    secIconBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        openEditSectionIconModal(section.id);
-                    });
-                }
-                const sectionTitleEl = headerEl.querySelector('h2');
-                if (sectionTitleEl) {
-                    // 阻止地点标题上的双击冒泡到全局 dblclick 监听，并使用与任务一致的原位编辑逻辑
-                    sectionTitleEl.addEventListener('dblclick', (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        if (sectionClickTimers.has(section.id)) {
-                            clearTimeout(sectionClickTimers.get(section.id));
-                            sectionClickTimers.delete(section.id);
-                        }
-                        startInlineSectionRename(section.id, sectionTitleEl);
-                    });
-                    sectionTitleEl.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        const key = section.id;
-                        if (sectionClickTimers.has(key)) {
-                            clearTimeout(sectionClickTimers.get(key));
+                    const key = `sec-${section.id}`;
+                    if (sectionClickTimers.has(key)) {
+                        clearTimeout(sectionClickTimers.get(key));
+                        sectionClickTimers.delete(key);
+                        startInlineSectionRename(section.id, h2);
+                    } else {
+                        const timer = setTimeout(() => {
                             sectionClickTimers.delete(key);
-                            startInlineSectionRename(section.id, sectionTitleEl);
-                        } else {
-                            const timer = setTimeout(() => {
-                                sectionClickTimers.delete(key);
-                            }, 240);
-                            sectionClickTimers.set(key, timer);
-                        }
-                    });
-                }
-                const addTaskBtn = headerEl.querySelector('[data-action="add-task"]');
-                if (addTaskBtn) {
-                    addTaskBtn.addEventListener('click', () => openAddTaskModal(section.id));
-                }
-                const delSecBtn = headerEl.querySelector('[data-action="delete-section"]');
-                if (delSecBtn) {
-                    delSecBtn.addEventListener('click', () => deleteSection(section.id));
-                }
-                secEl.appendChild(headerEl);
+                        }, 240);
+                        sectionClickTimers.set(key, timer);
+                    }
+                };
+
+                titleGroup.appendChild(secIconBtn);
+                titleGroup.appendChild(h2);
+
+                const secActions = document.createElement('div');
+                secActions.className = 'no-print flex items-center gap-0.5 opacity-45 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0';
+
+                const addTaskBtn = document.createElement('button');
+                addTaskBtn.type = 'button';
+                addTaskBtn.dataset.action = 'add-task';
+                addTaskBtn.title = t('addTask');
+                addTaskBtn.className = 'p-1 rounded-lg hover:bg-zinc-500/15 transition-colors';
+                addTaskBtn.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+                addTaskBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    openAddTaskModal(section.id);
+                };
+
+                const delSecBtn = document.createElement('button');
+                delSecBtn.type = 'button';
+                delSecBtn.dataset.action = 'delete-section';
+                delSecBtn.title = t('deletePlace');
+                delSecBtn.className = 'p-1 rounded-lg hover:text-red-400 hover:bg-zinc-500/15 transition-colors';
+                delSecBtn.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+                delSecBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    deleteSection(section.id);
+                };
+
+                secActions.appendChild(addTaskBtn);
+                secActions.appendChild(delSecBtn);
+
+                headerRow.appendChild(titleGroup);
+                headerRow.appendChild(secActions);
+                secEl.appendChild(headerRow);
 
                 const listEl = document.createElement('div');
                 listEl.className = 'space-y-1';
 
-                section.tasks.forEach(task => {
-                    totalTasks++;
+                (section.tasks || []).forEach(task => {
+                    const taskSubs = Array.isArray(task.subtasks) ? task.subtasks : [];
+                    totalTasks += 1 + taskSubs.length;
                     if (task.done) doneTasks++;
+                    doneTasks += taskSubs.filter(st => st.done).length;
 
                     const iconKey = ICONS[task.icon] ? task.icon : 'default';
                     const iconData = ICONS[iconKey];
-                    const isNoteOpen = expandedNotes.has(task.id);
+                    const isDetailOpen = expandedNotes.has(task.id);
 
                     const taskWrapper = document.createElement('div');
                     taskWrapper.className = `group/task rounded-xl px-2 py-1.5 transition-colors hover:bg-zinc-500/8 ${task.done ? 'task-done' : ''}`;
@@ -2587,16 +2666,70 @@
 
                     taskWrapper.appendChild(mainRow);
 
-                    // iOS 风格平滑折叠/展开备注区
+                    // iOS 风格平滑折叠/展开备注与子任务清单（点击任务图标时统一展开/收起）
                     const noteCollapse = document.createElement('div');
-                    noteCollapse.className = `note-collapse ${isNoteOpen ? 'is-open' : ''}`;
-                    noteCollapse.innerHTML = `
-                        <div class="note-collapse-inner">
-                            <div class="pl-8 pr-2 pt-1.5 pb-0.5 text-xs opacity-65 select-text">
-                                ${task.note ? escapeHtml(task.note) : `<span class="opacity-50 italic">${escapeHtml(t('notePlaceholder'))}</span>`}
-                            </div>
-                        </div>
-                    `;
+                    noteCollapse.className = `note-collapse ${isDetailOpen ? 'is-open' : ''}`;
+                    const innerEl = document.createElement('div');
+                    innerEl.className = 'note-collapse-inner';
+
+                    const noteBlock = document.createElement('div');
+                    noteBlock.className = 'pl-8 pr-2 pt-1.5 pb-0.5 text-xs opacity-65 select-text';
+                    noteBlock.innerHTML = task.note
+                        ? escapeHtml(task.note)
+                        : `<span class="opacity-50 italic">${escapeHtml(t('notePlaceholder'))}</span>`;
+                    innerEl.appendChild(noteBlock);
+
+                    const subListEl = document.createElement('div');
+                    subListEl.className = 'mt-1 ml-6 pl-2.5 border-l border-zinc-500/20 flex flex-col gap-0.5';
+
+                    taskSubs.forEach(sub => {
+                        const subRow = document.createElement('div');
+                        subRow.className = `group/sub flex items-center justify-between gap-2 py-0.5 px-1 rounded-md hover:bg-zinc-500/8 ${sub.done ? 'task-done' : ''}`;
+
+                        const subLeft = document.createElement('button');
+                        subLeft.type = 'button';
+                        subLeft.className = 'flex items-center gap-2 min-w-0 flex-1 text-left';
+                        subLeft.innerHTML = `
+                            <span class="shrink-0 opacity-75" style="color: ${sub.done ? 'var(--accent-color)' : 'currentColor'}">
+                                ${sub.done
+                                    ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.3 2.3 4.8-4.8"/></svg>`
+                                    : `<svg class="w-3.5 h-3.5 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/></svg>`}
+                            </span>
+                            <span class="strikethrough-line text-xs leading-snug break-words">${escapeHtml(sub.text)}</span>
+                        `;
+                        subLeft.onclick = (e) => {
+                            e.stopPropagation();
+                            toggleSubtask(section.id, task.id, sub.id);
+                        };
+
+                        const subDelBtn = document.createElement('button');
+                        subDelBtn.type = 'button';
+                        subDelBtn.title = t('deleteSubtask');
+                        subDelBtn.className = 'no-print opacity-45 sm:opacity-0 sm:group-hover/sub:opacity-100 p-0.5 rounded hover:text-red-400 transition-opacity shrink-0';
+                        subDelBtn.innerHTML = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+                        subDelBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            deleteSubtask(section.id, task.id, sub.id);
+                        };
+
+                        subRow.appendChild(subLeft);
+                        subRow.appendChild(subDelBtn);
+                        subListEl.appendChild(subRow);
+                    });
+
+                    const openSubBtn = document.createElement('button');
+                    openSubBtn.type = 'button';
+                    openSubBtn.className = 'no-print inline-flex items-center gap-1 px-1 py-0.5 rounded text-xs opacity-65 hover:opacity-100 hover:bg-zinc-500/10 transition-opacity self-start';
+                    openSubBtn.innerHTML = `<span>+</span><span>${escapeHtml(t('addSubtask'))}</span>`;
+                    openSubBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        openSubtaskModal(section.id, task.id);
+                    };
+
+                    subListEl.appendChild(openSubBtn);
+
+                    innerEl.appendChild(subListEl);
+                    noteCollapse.appendChild(innerEl);
                     taskWrapper.appendChild(noteCollapse);
 
                     listEl.appendChild(taskWrapper);
@@ -2779,6 +2912,46 @@
             pushUndoSnapshot();
             task.done = !task.done;
             playTickSound(task.done);
+            saveState(false);
+            render();
+        }
+
+        function addSubtask(sectionId, taskId, text) {
+            const cleanText = String(text || '').trim();
+            if (!cleanText) return;
+            const sec = state.sections.find(s => s.id === sectionId);
+            const task = sec ? sec.tasks.find(tk => tk.id === taskId) : null;
+            if (!task) return;
+            pushUndoSnapshot();
+            if (!Array.isArray(task.subtasks)) task.subtasks = [];
+            task.subtasks.push({
+                id: `${task.id}-sub-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+                text: cleanText,
+                done: false
+            });
+            saveState(false);
+            render();
+        }
+
+        function toggleSubtask(sectionId, taskId, subtaskId) {
+            const sec = state.sections.find(s => s.id === sectionId);
+            const task = sec ? sec.tasks.find(tk => tk.id === taskId) : null;
+            if (!task || !Array.isArray(task.subtasks)) return;
+            const sub = task.subtasks.find(st => st.id === subtaskId);
+            if (!sub) return;
+            pushUndoSnapshot();
+            sub.done = !sub.done;
+            playTickSound(sub.done);
+            saveState(false);
+            render();
+        }
+
+        function deleteSubtask(sectionId, taskId, subtaskId) {
+            const sec = state.sections.find(s => s.id === sectionId);
+            const task = sec ? sec.tasks.find(tk => tk.id === taskId) : null;
+            if (!task || !Array.isArray(task.subtasks)) return;
+            pushUndoSnapshot();
+            task.subtasks = task.subtasks.filter(st => st.id !== subtaskId);
             saveState(false);
             render();
         }
@@ -2980,6 +3153,33 @@
             setTimeout(() => document.getElementById('note-textarea').focus(), 50);
         }
 
+        function openSubtaskModal(sectionId, taskId) {
+            const sec = state.sections.find(s => s.id === sectionId);
+            const task = sec ? sec.tasks.find(tk => tk.id === taskId) : null;
+            if (!task) return;
+
+            document.getElementById('subtask-section-id').value = sectionId;
+            document.getElementById('subtask-task-id').value = taskId;
+            document.getElementById('subtask-parent-title').textContent = task.text;
+            document.getElementById('subtask-modal-input').value = '';
+            openModal('subtask-modal');
+            setTimeout(() => document.getElementById('subtask-modal-input').focus(), 50);
+        }
+
+        const subtaskFormEl = document.getElementById('subtask-form');
+        if (subtaskFormEl) {
+            subtaskFormEl.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const secId = document.getElementById('subtask-section-id').value;
+                const taskId = document.getElementById('subtask-task-id').value;
+                const val = document.getElementById('subtask-modal-input').value.trim();
+                if (!val) return;
+                expandedNotes.add(taskId);
+                addSubtask(secId, taskId, val);
+                closeModal('subtask-modal');
+            });
+        }
+
         const taskInputEl = document.getElementById('task-input');
         if (taskInputEl) {
             taskInputEl.addEventListener('input', (e) => {
@@ -3023,7 +3223,8 @@
                     icon,
                     iconLocked,
                     done: false,
-                    note
+                    note,
+                    subtasks: []
                 });
                 if (note) {
                     expandedNotes.add(sec.tasks[sec.tasks.length - 1].id);
@@ -3339,7 +3540,12 @@
 
         document.getElementById('btn-reset-checks').addEventListener('click', () => {
             pushUndoSnapshot();
-            state.sections.forEach(sec => sec.tasks.forEach(tk => { tk.done = false; }));
+            state.sections.forEach(sec => sec.tasks.forEach(tk => {
+                tk.done = false;
+                if (Array.isArray(tk.subtasks)) {
+                    tk.subtasks.forEach(st => { st.done = false; });
+                }
+            }));
             saveState(false);
             render();
             showToast(t('toastReset'));
@@ -3353,7 +3559,17 @@
                 tasks: sec.tasks.map(tk => {
                     total++;
                     if (tk.done) done++;
-                    return { text: tk.text, done: tk.done, note: tk.note || '' };
+                    const subs = Array.isArray(tk.subtasks) ? tk.subtasks : [];
+                    subs.forEach(st => {
+                        total++;
+                        if (st.done) done++;
+                    });
+                    return {
+                        text: tk.text,
+                        done: tk.done,
+                        note: tk.note || '',
+                        subtasks: subs.map(st => ({ text: st.text, done: st.done }))
+                    };
                 })
             }));
 
@@ -3394,6 +3610,11 @@
                         const safeNote = escapeMarkdown(tk.note).replace(/\r?\n/g, '\n  > ');
                         lines.push(`  > ${safeNote}`);
                     }
+                    if (Array.isArray(tk.subtasks) && tk.subtasks.length) {
+                        tk.subtasks.forEach(st => {
+                            lines.push(`  - [${st.done ? 'x' : ' '}] ${escapeMarkdown(st.text)}`);
+                        });
+                    }
                 });
                 lines.push('');
             });
@@ -3406,7 +3627,11 @@
             state.sections.forEach(sec => {
                 bodyHtml += `<h2>${escapeHtml(sec.title)}</h2><ul>`;
                 sec.tasks.forEach(tk => {
-                    bodyHtml += `<li>${tk.done ? '☑' : '☐'} <span>${escapeHtml(tk.text)}</span>${tk.note ? ` — <em>${escapeHtml(tk.note)}</em>` : ''}</li>`;
+                    let subHtml = '';
+                    if (Array.isArray(tk.subtasks) && tk.subtasks.length) {
+                        subHtml = `<ul>${tk.subtasks.map(st => `<li>${st.done ? '☑' : '☐'} <span>${escapeHtml(st.text)}</span></li>`).join('')}</ul>`;
+                    }
+                    bodyHtml += `<li>${tk.done ? '☑' : '☐'} <span>${escapeHtml(tk.text)}</span>${tk.note ? ` — <em>${escapeHtml(tk.note)}</em>` : ''}${subHtml}</li>`;
                 });
                 bodyHtml += `</ul>`;
             });
@@ -3561,6 +3786,12 @@
                                 <span class="opacity-70">${tk.done ? '✓' : '○'}</span>
                                 <span class="strikethrough-line">${escapeHtml(tk.text)}</span>
                             </div>`;
+                            (tk.subtasks || []).forEach(st => {
+                                tasksHtml += `<div class="flex items-center gap-2 text-[11px] opacity-80 pl-6 py-0.5 ${st.done ? 'task-done' : ''}">
+                                    <span class="opacity-70">${st.done ? '✓' : '○'}</span>
+                                    <span class="strikethrough-line">${escapeHtml(st.text)}</span>
+                                </div>`;
+                            });
                         });
                     });
                     card.innerHTML = `
@@ -3678,7 +3909,7 @@
             }
             if (e.key === 'Escape') {
                 closeIosMenu();
-                ['task-modal', 'section-modal', 'export-modal', 'save-modal', 'theme-modal', 'history-modal', 'note-modal', 'edit-icon-modal', 'edit-section-icon-modal', 'top-icons-modal'].forEach(closeModal);
+                ['task-modal', 'section-modal', 'export-modal', 'save-modal', 'theme-modal', 'history-modal', 'note-modal', 'subtask-modal', 'edit-icon-modal', 'edit-section-icon-modal', 'top-icons-modal'].forEach(closeModal);
             } else if ((e.key === 'n' || e.key === 'N') && tag !== 'input' && tag !== 'textarea') {
                 if (state.sections.length > 0) {
                     e.preventDefault();
@@ -3731,7 +3962,7 @@
             }
         });
 
-        ['task-modal', 'section-modal', 'export-modal', 'save-modal', 'theme-modal', 'history-modal', 'note-modal', 'edit-icon-modal', 'edit-section-icon-modal', 'top-icons-modal'].forEach(id => {
+        ['task-modal', 'section-modal', 'export-modal', 'save-modal', 'theme-modal', 'history-modal', 'note-modal', 'subtask-modal', 'edit-icon-modal', 'edit-section-icon-modal', 'top-icons-modal'].forEach(id => {
             const modal = document.getElementById(id);
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) closeModal(id);
@@ -3861,7 +4092,12 @@
                     if (hasAnyTask && hasAnyDone) {
                         archiveCurrentDay(`AUTO ${prevYmd}`);
                     }
-                    state.sections.forEach(sec => sec.tasks.forEach(tk => { tk.done = false; }));
+                    state.sections.forEach(sec => sec.tasks.forEach(tk => {
+                        tk.done = false;
+                        if (Array.isArray(tk.subtasks)) {
+                            tk.subtasks.forEach(st => { st.done = false; });
+                        }
+                    }));
                     state.settings.lastActiveDate = todayYmd;
                     saveState(false);
                     render();
