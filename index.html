@@ -2067,6 +2067,15 @@
                     leftPart.appendChild(iconBtn);
                     leftPart.appendChild(textSpan);
 
+                    // 有备注时仅在文字旁显示一颗极细微的圆点提示，避免右侧图标常驻突兀
+                    if (task.note) {
+                        const noteDot = document.createElement('span');
+                        noteDot.title = task.note;
+                        noteDot.className = 'shrink-0 w-1.5 h-1.5 rounded-full opacity-65 transition-opacity group-hover/task:opacity-90';
+                        noteDot.style.backgroundColor = 'var(--accent-color)';
+                        leftPart.appendChild(noteDot);
+                    }
+
                     const rightPart = document.createElement('div');
                     rightPart.className = 'flex items-center gap-1 shrink-0';
 
@@ -2083,9 +2092,7 @@
                     const noteBtn = document.createElement('button');
                     noteBtn.type = 'button';
                     noteBtn.title = t('editNote');
-                    noteBtn.className = `no-print p-1 rounded-lg hover:bg-zinc-500/15 transition-opacity ${
-                        task.note ? 'opacity-85 theme-accent-text' : 'opacity-35 sm:opacity-0 sm:group-hover/task:opacity-100'
-                    }`;
+                    noteBtn.className = 'no-print opacity-35 sm:opacity-0 sm:group-hover/task:opacity-100 p-1 rounded-lg hover:bg-zinc-500/15 transition-opacity';
                     noteBtn.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`;
                     noteBtn.onclick = (e) => {
                         e.stopPropagation();
